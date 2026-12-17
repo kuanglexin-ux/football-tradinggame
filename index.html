@@ -134,8 +134,7 @@ canvas{display:block;width:100%;background:#1f6b3a;border:3px solid #7a5fd0;box-
 <p style="text-align:center" id="best"></p>
 <p style="font-size:12px;color:#7a3c10;text-align:center">📸 截图保存战绩卡，分享你的赛季！</p>
 <button class="btn alt" id="againbtn">再来一季 Play Again</button>
-<button class="btn" id="signupbtn" style="background:#2e8b57">报名 ALL STAR Trading Game，组你的真球队</button>
-<p style="font-size:11px;color:#6b5a4a;text-align:center">报名链接为占位，待替换正式报名页</p>
+<button class="btn" id="signupbtn" style="background:#2e8b57">报名 ALL STAR，组你的真球队</button>
 </div></div>
 
 <script>
@@ -209,7 +208,7 @@ function start(){
 }
 $('startbtn').onclick=playIntro;
 $('againbtn').onclick=start;
-$('signupbtn').onclick=()=>alert('报名链接占位，待替换正式报名页');
+$('signupbtn').onclick=()=>{window.location.href='http://qrcode.seedasdan.com/academy?id=47&channelId=6091';};
 function updHUD(){
  $('score').textContent=score;$('time').textContent=Math.ceil(timeLeft);
  $('combo').textContent='×'+(1+Math.min(combo,5)*0.2).toFixed(1);
