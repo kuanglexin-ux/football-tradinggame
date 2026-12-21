@@ -88,14 +88,14 @@ canvas{display:block;width:100%;background:#1f6b3a;border:3px solid #7a5fd0;box-
 <div id="season"><div id="seasonbar"><div id="seasonfill"></div></div>
 <div id="seasonlabels"><span>青训营</span><span>联赛</span><span>杯赛</span><span>决赛之夜</span></div></div>
 <div id="promote">👑 再收获 3 个 MVP 晋级联赛</div>
-<div id="camerabar">📷 摄像机 0/2 · 集齐 2 台解锁 MVP 晋升</div>
+<div id="camerabar">📷 摄像机 0/3 · 集齐 3 台解锁 MVP 晋升</div>
 <div id="order"><span>🎯 俱乐部 KPI：<b id="ordertext">—</b></span><span id="orderprog"></span></div>
 <div id="chaintitle">🏆 晋级之路</div>
 <div id="chain">
  <div class="chain-item t0" id="ch0"><canvas class="mini" id="mini0" width="44" height="44"></canvas>青训小将</div><span class="arrow"><small>晋级</small>×2→</span>
  <div class="chain-item t1" id="ch1"><canvas class="mini" id="mini1" width="44" height="44"></canvas>一线队首发</div><span class="arrow"><small>晋级</small>×2→</span>
- <div class="chain-item t2" id="ch2"><canvas class="mini" id="mini2" width="44" height="44"></canvas>球星</div><span class="arrow"><small>晋级</small>×3+📷×2→</span>
- <div class="chain-item t3" id="ch3"><canvas class="mini" id="mini3" width="44" height="44"></canvas>MVP 传奇<span class="cambadge">📷×2 晋升</span></div>
+ <div class="chain-item t2" id="ch2"><canvas class="mini" id="mini2" width="44" height="44"></canvas>球星</div><span class="arrow"><small>晋级</small>×3+📷×3→</span>
+ <div class="chain-item t3" id="ch3"><canvas class="mini" id="mini3" width="44" height="44"></canvas>MVP 传奇<span class="cambadge">📷×3 晋升</span></div>
 </div>
 
 </div>
@@ -110,8 +110,8 @@ canvas{display:block;width:100%;background:#1f6b3a;border:3px solid #7a5fd0;box-
 <div class="route-title">📋 核心晋级路线：</div>
 <div class="route-row"><span>🧒 <b>青训小将</b> ×2</span><span class="route-arrow">晋级 →</span><span>🏃 <b>一线队首发</b></span></div>
 <div class="route-row"><span>🏃 <b>一线队首发</b> ×2</span><span class="route-arrow">晋级 →</span><span>⭐ <b>球星</b></span></div>
-<div class="route-row"><span>⭐ <b>球星</b> ×3 ＋ 📷 <b>摄像机</b> ×2</span><span class="route-arrow">晋级 →</span><span>👑 <b>MVP 传奇</b></span></div>
-<p class="route-note">* 提示：3 位球星合力，且集齐 2 台摄像机，才能晋升 MVP（消耗 2 台）；摄像机不够时，球星会闪烁等待。</p>
+<div class="route-row"><span>⭐ <b>球星</b> ×3 ＋ 📷 <b>摄像机</b> ×3</span><span class="route-arrow">晋级 →</span><span>👑 <b>MVP 传奇</b></span></div>
+<p class="route-note">* 提示：3 位球星合力，且集齐 3 台摄像机，才能晋升 MVP（消耗 3 台）；摄像机不够时，球星会闪烁等待。</p>
 </div>
 <p>📷 <b>摄像机（媒体曝光）</b>：碰到球员即收集入库存，每台同时让下一次合成得分翻倍。🏟️ <b>场馆道具</b>：下一次合成得分翻倍。</p>
 <p>🏆 <b>靠收获 MVP 晋级赛段</b>——累计 3 个 MVP 晋级联赛、7 个晋级杯赛、15 个晋级决赛之夜（决赛得分 ×1.5）！完成🎯俱乐部 KPI 得 +3 秒、📷 摄像机或翻倍。堆过红线判负！</p>
@@ -162,7 +162,7 @@ const PHASE_MVP=[0,3,7,15]; // cumulative MVPs needed per phase: 3 league, 7 cup
 let particles=[];
 let balls=[],playing=false,ended=false,score=0,timeLeft=90,merges=0,mvps=0;
 let combo=0,maxCombo=0,comboTimer=0,doubleCount=0;
-let cameras=0,camerasGot=0,dropsSinceCamera=0,lastCamWarn=-9999,floaters=[];
+let cameras=0,camerasGot=0,dropsSinceCamera=0,lastCamWarn=-9999,floaters=[],starCamLatch=false;
 let aimX=W/2,curTier=0,nextTier=0,cooldown=0,phase=0,order=null,lastTs=0,overflowT=0,celebrate=0;
 const $=id=>document.getElementById(id);
 function pickDrop(){return Math.random()<0.28?1:0;}
@@ -182,7 +182,7 @@ function orderEvent(type){
    order.prog=Math.min(order.n,order.prog+1);updOrder();
    if(order.prog>=order.n){
      if(order.reward==='time'){timeLeft+=3;banner('🎯 俱乐部 KPI 完成!','+3 秒');}
-     else if(order.reward==='camera'){gainCamera(W/2,180);banner('🎯 俱乐部 KPI 完成!','📷 摄像机 +1（库存 '+cameras+' 台'+(cameras>=2?'，可晋升 MVP':'，还差 '+(2-cameras)+' 台')+'）');}
+     else if(order.reward==='camera'){gainCamera(W/2,180);banner('🎯 俱乐部 KPI 完成!','📷 摄像机 +1（库存 '+cameras+' 台'+(cameras>=3?'，可晋升 MVP':'，还差 '+(3-cameras)+' 台')+'）');}
      else{doubleCount++;banner('🎯 俱乐部 KPI 完成!','下一次合成得分翻倍 ×2');}
      newOrder();
    }
@@ -191,9 +191,14 @@ function orderEvent(type){
 function floater(x,y,text,color){floaters.push({x,y,text,life:1.1,color:color||'#ffd97a'});}
 function gainCamera(x,y){
  cameras++;camerasGot++;doubleCount++;
- floater(x,y-24,'📷 +1 摄像机（'+Math.min(cameras,2)+'/2）','#ffe9a8');
- if(cameras===2)banner('📷 集齐 2 台摄像机!','MVP 晋升已解锁：3 位球星合力即可晋升',1300);
+ floater(x,y-24,'📷 +1 摄像机（'+Math.min(cameras,3)+'/3）','#ffe9a8');
+ if(cameras===3)banner('📷 集齐 3 台摄像机!','MVP 晋升已解锁：3 位球星合力即可晋升',1300);
  updHUD();
+}
+function checkStarCameraDrop(){
+ const n=balls.filter(b=>b.kind==='player'&&b.tier===2).length;
+ if(n<15){starCamLatch=false;return;}
+ if(!starCamLatch){starCamLatch=true;gainCamera(W/2,180);}
 }
 function banner(big,sub,ms=1400){
  $('bannerbig').textContent=big;$('bannersub').textContent=sub;
@@ -202,10 +207,10 @@ function banner(big,sub,ms=1400){
 }
 function start(){
  balls=[];ended=false;score=0;timeLeft=90;merges=0;mvps=0;combo=0;maxCombo=0;comboTimer=0;
- doubleCount=0;cameras=0;camerasGot=0;dropsSinceCamera=0;lastCamWarn=-9999;floaters=[];phase=0;particles=[];overflowT=0;celebrate=0;curTier=pickDrop();nextTier=pickDrop();cooldown=0;
+ doubleCount=0;cameras=0;camerasGot=0;dropsSinceCamera=0;lastCamWarn=-9999;floaters=[];starCamLatch=false;phase=0;particles=[];overflowT=0;celebrate=0;curTier=pickDrop();nextTier=pickDrop();cooldown=0;
  $('startov').classList.add('hidden');$('endov').classList.add('hidden');
  playing=true;newOrder();updHUD();
- banner('⚽ 青训营','集齐 2 台 📷 摄像机 + 3 球星晋升 MVP，一路打进决赛之夜!');
+ banner('⚽ 青训营','集齐 3 台 📷 摄像机 + 3 球星晋升 MVP，一路打进决赛之夜!');
 }
 $('startbtn').onclick=playIntro;
 $('againbtn').onclick=start;
@@ -216,8 +221,8 @@ function updHUD(){
  drawMini($('nextcv'),nextTier);
  $('seasonfill').style.width=Math.min(100,(mvps/PHASE_MVP[3])*100)+'%';
  const cb=$('camerabar');
- cb.textContent='📷 摄像机 '+Math.min(cameras,2)+'/2'+(cameras>2?'（库存 '+cameras+' 台）':'')+(cameras>=2?' · ✅ 可晋升 MVP（消耗 2 台）':' · 还差 '+(2-cameras)+' 台解锁 MVP 晋升');
- cb.classList.toggle('ready',cameras>=2);
+ cb.textContent='📷 摄像机 '+Math.min(cameras,3)+'/3'+(cameras>3?'（库存 '+cameras+' 台）':'')+(cameras>=3?' · ✅ 可晋升 MVP（消耗 3 台）':' · 还差 '+(3-cameras)+' 台解锁 MVP 晋升');
+ cb.classList.toggle('ready',cameras>=3);
  $('promote').textContent=phase>=3?'👑 决赛之夜！得分 ×1.5，冲击传奇段位':'👑 再收获 '+(PHASE_MVP[phase+1]-mvps)+' 个 MVP 晋级'+PHASES[phase+1];
  document.querySelectorAll('#seasonlabels span').forEach((s,i)=>s.classList.toggle('on',i===phase));
  TIERS.forEach((t,i)=>$('ch'+i).classList.toggle('on',balls.some(b=>b.kind==='player'&&b.tier===i)));
@@ -268,15 +273,15 @@ function doMerge(a,b,newTier){
  updHUD();
 }
 function doMVP(stars){
- if(cameras<2)return false;
- cameras-=2;
+ if(cameras<3)return false;
+ cameras-=3;
  const x=stars.reduce((s,o)=>s+o.x,0)/stars.length,y=stars.reduce((s,o)=>s+o.y,0)/stars.length;
  balls=balls.filter(o=>!stars.includes(o));
  mvps++;merges++;const gained=addScore(TIERS[3].score);
  celebrate=1.6;burst(x,y,3);
  const promoted=checkPhase();
- if(promoted)banner('👑 MVP！成为传奇！','🏆 晋级'+PHASES[phase]+(phase>=3?' · 决赛得分 ×1.5':'')+' · 📷 消耗 2 台摄像机',1900);
- else banner('👑 MVP！成为传奇！','📷 消耗 2 台摄像机 · +'+gained,1600);
+ if(promoted)banner('👑 MVP！成为传奇！','🏆 晋级'+PHASES[phase]+(phase>=3?' · 决赛得分 ×1.5':'')+' · 📷 消耗 3 台摄像机',1900);
+ else banner('👑 MVP！成为传奇！','📷 消耗 3 台摄像机 · +'+gained,1600);
  orderEvent('merge');updHUD();
 }
 function checkPhase(){
@@ -326,6 +331,7 @@ function physics(dt){
      }
    }
  }
+ checkStarCameraDrop();
  const stars=balls.filter(b=>b.kind==='player'&&b.tier===2);
  stars.forEach(b=>b.blocked=false);
  if(stars.length>=3){
@@ -338,11 +344,11 @@ function physics(dt){
          if(!seen.has(o)&&Math.hypot(o.x-comp[k].x,o.y-comp[k].y)<o.r+comp[k].r+14){
            seen.add(o);comp.push(o);}
      if(comp.length>=3){
-       if(cameras>=2){doMVP(comp.slice(0,3));}
+       if(cameras>=3){doMVP(comp.slice(0,3));}
        else{comp.forEach(b=>b.blocked=true);
          const now=performance.now();
          if(now-lastCamWarn>4000){lastCamWarn=now;
-           banner('⭐ 3 球星已就位!','还差 '+(2-cameras)+' 台 📷 摄像机才能晋升 MVP',1500);}}
+           banner('⭐ 3 球星已就位!','还差 '+(3-cameras)+' 台 📷 摄像机才能晋升 MVP',1500);}}
        break;}
    }
  }
@@ -600,12 +606,12 @@ function drawBall(b,alpha){
    ctx.strokeStyle=t.ring;ctx.lineWidth=t.ringW;ctx.stroke();
    if(b.tier>=2){ctx.strokeStyle='rgba(255,215,0,.55)';ctx.lineWidth=2;
      ctx.beginPath();ctx.arc(b.x,b.y,r+4,0,7);ctx.stroke();}
-   if(b.tier===2&&b.blocked&&cameras<2){const pu=1+Math.sin(performance.now()/160)*0.5;
+   if(b.tier===2&&b.blocked&&cameras<3){const pu=1+Math.sin(performance.now()/160)*0.5;
      ctx.strokeStyle='rgba(255,82,82,'+(0.55+0.4*pu)+')';ctx.lineWidth=3.5;
      ctx.beginPath();ctx.arc(b.x,b.y,r+7+pu*3,0,7);ctx.stroke();
      ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
      ctx.fillStyle='rgba(11,36,19,.88)';pill(b.x-26,b.y-r-30,52,22,11);
-     ctx.fillStyle='#ffe9a8';ctx.fillText('📷×'+(2-cameras),b.x,b.y-r-18);}
+     ctx.fillStyle='#ffe9a8';ctx.fillText('📷×'+(3-cameras),b.x,b.y-r-18);}
    ctx.save();ctx.beginPath();ctx.arc(b.x,b.y,r-2,0,7);ctx.clip();
    drawPlayer(ctx,b.x,b.y-r*0.06,r*0.98,b.tier);ctx.restore();
    if(t.stars){ctx.font=Math.max(11,r*0.34)+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';
